@@ -1,0 +1,61 @@
+name: data-collector
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data-collector/**"
+      - ".github/workflows/data-collector.yml"
+  pull_request:
+    paths:
+      - "data-collector/**"
+      - ".github/workflows/data-collector.yml"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: data-collector
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+          cache-dependency-glob: data-collector/uv.lock
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Check code
+        run: uv run ruff check --output-format=github
+
+      - name: Check formatting
+        run: uv run ruff format --check
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+          cache-dependency-glob: data-collector/uv.lock
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Run tests
+        run: uv run pytest
