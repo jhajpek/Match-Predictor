@@ -1,0 +1,36 @@
+{
+	"version": 1,
+	"disable_existing_loggers": false,
+	"formatters": {
+		"simple": {
+			"format": "%(asctime)s [%(levelname)s] %(module)s.%(funcName)s:L%(lineno)d - %(message)s",
+			"datefmt": "%Y-%m-%dT%H:%M:%S%z"
+		},
+		"json": {
+			"()": "data_collector.config.logging_config.JsonFormatter"
+		}
+	},
+	"handlers": {
+		"stderr": {
+			"class": "logging.StreamHandler",
+			"level": "WARNING",
+			"formatter": "simple",
+			"stream": "ext://sys.stderr"
+		},
+		"file_jsonl": {
+			"class": "data_collector.config.logging_config.ExtensionPreservingTimedRotatingFileHandler",
+			"formatter": "json",
+			"filename": "logs/data-collector.jsonl",
+			"when": "midnight",
+			"utc": true,
+			"backupCount": 30,
+			"encoding": "utf-8"
+		}
+	},
+	"loggers": {
+		"root": {
+			"level": "INFO",
+			"handlers": ["stderr", "file_jsonl"]
+		}
+	}
+}

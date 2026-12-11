@@ -30,6 +30,9 @@ build/
 node_modules/
 dist/
 
+# Logs
+logs/
+
 # Environmental variables
 .env
 .env.*
