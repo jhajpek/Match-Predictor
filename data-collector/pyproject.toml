@@ -1,0 +1,38 @@
+[project]
+name = "data-collector"
+version = "0.1.0"
+description = "Service for retrieving data from finished games and data about upcoming games of English Premier League"
+readme = "README.md"
+authors = [
+    { name = "Josip Hajpek", email = "josip.hajpek@fer.hr" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.28.1",
+    "pandas>=3.1.1",
+    "pyarrow>=26.0.1",
+    "pydantic-settings>=2.16.3",
+]
+
+[project.scripts]
+data-collector = "data_collector.__main__:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "respx>=0.23.1",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+extend-select = [
+    "E501",
+    "I"
+]
