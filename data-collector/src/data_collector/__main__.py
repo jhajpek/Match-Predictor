@@ -2,7 +2,7 @@ import logging
 
 import httpx
 
-from data_collector.collect.football_data import download_football_data_seasons
+from data_collector.collecting.football_data import download_football_data_seasons
 from data_collector.config.logging_config import setup_logging
 from data_collector.config.settings import Settings
 from data_collector.source.football_data import (
