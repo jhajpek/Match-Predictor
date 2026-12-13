@@ -5,7 +5,6 @@
         "data-collector": {
             "release-type": "python",
             "component": "data-collector",
-            "release-as": "0.1.0",
             "extra-files": [
                 {
                     "type": "toml",
