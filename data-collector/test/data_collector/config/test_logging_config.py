@@ -27,9 +27,7 @@ def create_test_log_record(
 
 @pytest.fixture
 def reset_root_logger():
-    """
-    Reset the root logger's handlers and level after test.
-    """
+    """Reset the root logger's handlers and level after test."""
     root = logging.getLogger()
     handlers, level = root.handlers[:], root.level
 

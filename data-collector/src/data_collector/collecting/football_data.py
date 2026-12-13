@@ -16,8 +16,8 @@ logger = logging.getLogger(__name__)
 def download_football_data_seasons(
     client: httpx.Client, from_season: int, to_season: int, target_dir: Path
 ) -> None:
-    """
-    Download every season between from_season and to_season into target_dir.
+    """Download every season between from_season and to_season into target_dir.
+
     Finished seasons never change, so they are skipped.
     The current season is downloaded every time because of possible new matches.
     """
