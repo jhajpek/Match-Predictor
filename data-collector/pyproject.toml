@@ -28,11 +28,21 @@ dev = [
     "ruff>=0.17.6",
 ]
 
+[tool.pytest.ini_options]
+addopts = ["--import-mode=importlib"]
+
 [tool.ruff]
 line-length = 100
 
 [tool.ruff.lint]
 extend-select = [
     "E501",
-    "I"
+    "I",
+    "D200",
+    "D205",
+    "D209",
+    "D210",
+    "D212",
+    "D300",
+    "D415",
 ]

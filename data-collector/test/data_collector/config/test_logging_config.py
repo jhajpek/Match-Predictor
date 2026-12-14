@@ -3,6 +3,7 @@ import logging
 import os
 import sys
 import time
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -17,7 +18,7 @@ TEST_LOGGER = logging.getLogger("test-logger")
 
 
 def create_test_log_record(
-    message: str = "Hello world!", level: int = logging.INFO, **extra
+    message: str = "Hello world!", level: int = logging.INFO, **extra: object
 ) -> logging.LogRecord:
     """Create a log record from TEST_LOGGER."""
     return TEST_LOGGER.makeRecord(
@@ -26,10 +27,8 @@ def create_test_log_record(
 
 
 @pytest.fixture
-def reset_root_logger():
-    """
-    Reset the root logger's handlers and level after test.
-    """
+def reset_root_logger() -> Iterator[None]:
+    """Reset the root logger's handlers and level after test."""
     root = logging.getLogger()
     handlers, level = root.handlers[:], root.level
 
@@ -41,7 +40,7 @@ def reset_root_logger():
     root.setLevel(level)
 
 
-def test_json_formatter_outputs_valid_json_log():
+def test_json_formatter_outputs_valid_json_log() -> None:
     # Arrange
     log_record = create_test_log_record()
 
@@ -58,7 +57,7 @@ def test_json_formatter_outputs_valid_json_log():
     assert log["message"] == "Hello world!"
 
 
-def test_json_formatter_includes_exception_info():
+def test_json_formatter_includes_exception_info() -> None:
     # Arrange
     try:
         raise ZeroDivisionError("Test error")
@@ -73,7 +72,7 @@ def test_json_formatter_includes_exception_info():
     assert "ZeroDivisionError" in log["exception_info"]
 
 
-def test_json_formatter_includes_extra_fields():
+def test_json_formatter_includes_extra_fields() -> None:
     # Arrange
     log_record = create_test_log_record(season="2324", no_games=380)
 
@@ -85,7 +84,7 @@ def test_json_formatter_includes_extra_fields():
     assert log["no_games"] == 380
 
 
-def test_json_formatter_converts_non_json_types_to_str():
+def test_json_formatter_converts_non_json_types_to_str() -> None:
     # Arrange
     log_record = create_test_log_record(data_dir=Path("data"))
 
@@ -96,7 +95,7 @@ def test_json_formatter_converts_non_json_types_to_str():
     assert log["data_dir"] == str(Path("data"))
 
 
-def test_json_formatter_keeps_non_ascii_characters():
+def test_json_formatter_keeps_non_ascii_characters() -> None:
     # Arrange
     message = "Martin Ødegaard - man of the match against Brøndby."
     log_record = create_test_log_record(message)
@@ -118,7 +117,7 @@ def test_json_formatter_keeps_non_ascii_characters():
         ("logs/data.collector.jsonl.2026-11-27", "logs/data.collector.2026-11-27.jsonl"),
     ],
 )
-def test_handler_keeps_log_file_extension(default_name: str, expected_name: str):
+def test_handler_keeps_log_file_extension(default_name: str, expected_name: str) -> None:
     # Act
     new_name = ExtensionPreservingTimedRotatingFileHandler._keep_extension_namer(default_name)
 
@@ -126,7 +125,7 @@ def test_handler_keeps_log_file_extension(default_name: str, expected_name: str)
     assert Path(new_name) == Path(expected_name)
 
 
-def test_handler_rotates_old_file_and_keeps_log_file_extension(tmp_path):
+def test_handler_rotates_old_file_and_keeps_log_file_extension(tmp_path: Path) -> None:
     # Arrange
     log_file = tmp_path / "data-collector.jsonl"
     log_file.write_text("old\n")
@@ -147,7 +146,9 @@ def test_handler_rotates_old_file_and_keeps_log_file_extension(tmp_path):
     assert log_file.read_text() == "new\n"
 
 
-def test_setup_logging_writes_to_file_and_to_stderr(tmp_path, capsys, reset_root_logger):
+def test_setup_logging_writes_to_file_and_to_stderr(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], reset_root_logger: None
+) -> None:
     # Arrange
     log_dir = tmp_path / "logs"
     setup_logging("INFO", log_dir)
@@ -169,6 +170,8 @@ def test_setup_logging_writes_to_file_and_to_stderr(tmp_path, capsys, reset_root
     assert "warning message" in stderr
 
 
-def test_setup_logging_raises_error_when_given_unknown_level(tmp_path, reset_root_logger):
+def test_setup_logging_raises_error_when_given_unknown_level(
+    tmp_path: Path, reset_root_logger: None
+) -> None:
     with pytest.raises(ValueError):
         setup_logging("non-existing-level", tmp_path)

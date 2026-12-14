@@ -39,8 +39,8 @@ class JsonFormatter(logging.Formatter):
 
 
 class ExtensionPreservingTimedRotatingFileHandler(TimedRotatingFileHandler):
-    """
-    Extends TimedRotatingFileHandler class.
+    """Extends TimedRotatingFileHandler class.
+
     Ensures that logging backup filename keeps the original extension.
     """
 
