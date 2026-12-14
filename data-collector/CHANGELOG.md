@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.2.0](https://github.com/jhajpek/Match-Predictor/compare/data-collector-v0.1.0...data-collector-v0.2.0) (2026-12-14)
+
+
+### Features
+
+* **data-collector:** download EPL seasons from football-data.co.uk ([e816974](https://github.com/jhajpek/Match-Predictor/commit/e816974ed7f1375926384adbf0ae65bc4ad2473b))
+* **data-collector:** download EPL seasons from football-data.co.uk ([6eb9125](https://github.com/jhajpek/Match-Predictor/commit/6eb912503d0921843652e09c39caf2750d61ee6e))
+
+
+### Bug Fixes
+
+* **data-collector:** validate season range before downloading ([7be2e9f](https://github.com/jhajpek/Match-Predictor/commit/7be2e9fb56c581bdf3f5ad66949eb11e0a6faca1))
+
 ## [0.1.0](https://github.com/jhajpek/Match-Predictor/compare/data-collector-v0.1.0...data-collector-v0.1.0) (2026-12-12)
 
 
