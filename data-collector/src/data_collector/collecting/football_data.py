@@ -4,6 +4,7 @@ from pathlib import Path
 import httpx
 
 from data_collector.source.football_data import (
+    FIRST_AVAILABLE_SEASON,
     fetch_season_data,
     format_season_code,
     get_current_season_start_year,
@@ -20,8 +21,14 @@ def download_football_data_seasons(
 
     Finished seasons never change, so they are skipped.
     The current season is downloaded every time because of possible new matches.
+    Raises ValueError if the range is empty or outside of the available seasons.
     """
     current_season = get_current_season_start_year()
+    if not FIRST_AVAILABLE_SEASON <= from_season <= to_season <= current_season:
+        raise ValueError(
+            f"Invalid season range {from_season}-{to_season}, it must satisfy "
+            f"{FIRST_AVAILABLE_SEASON} <= from_season <= to_season <= {current_season}."
+        )
 
     for season in range(from_season, to_season + 1):
         season_code = format_season_code(season)
