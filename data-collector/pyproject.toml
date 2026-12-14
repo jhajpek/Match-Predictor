@@ -1,6 +1,6 @@
 [project]
 name = "data-collector"
-version = "0.1.0"
+version = "0.2.0"
 description = "Service for retrieving data from finished games and data about upcoming games of English Premier League"
 readme = "README.md"
 authors = [
