@@ -7,8 +7,8 @@ from data_collector.config.logging_config import setup_logging
 from data_collector.config.settings import Settings
 from data_collector.source.football_data import (
     FIRST_SEASON_WITH_STATS,
-    get_current_season_start_year,
 )
+from data_collector.util.season import get_current_season_start_year
 
 logger = logging.getLogger(__name__)
 

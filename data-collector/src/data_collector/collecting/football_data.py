@@ -7,9 +7,9 @@ from data_collector.source.football_data import (
     FIRST_AVAILABLE_SEASON,
     fetch_season_data,
     format_season_code,
-    get_current_season_start_year,
 )
 from data_collector.storage.raw import write_bytes_to_file
+from data_collector.util.season import get_current_season_start_year
 
 logger = logging.getLogger(__name__)
 
