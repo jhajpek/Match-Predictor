@@ -6,7 +6,6 @@ import httpx
 from data_collector.source.football_data import (
     FIRST_AVAILABLE_SEASON,
     fetch_season_data,
-    format_season_code,
 )
 from data_collector.storage.raw import write_bytes_to_file
 from data_collector.util.season import get_current_season_start_year
@@ -31,14 +30,11 @@ def download_football_data_seasons(
         )
 
     for season in range(from_season, to_season + 1):
-        season_code = format_season_code(season)
-        path = target_dir / f"{season_code}.csv"
+        path = target_dir / f"{season}.csv"
         is_current = season == current_season
 
         if not is_current and path.exists():
-            logger.info(
-                "Season data already downloaded.", extra={"season": season_code, "path": path}
-            )
+            logger.info("Season data already downloaded.", extra={"season": season, "path": path})
             continue
 
         try:
@@ -46,7 +42,7 @@ def download_football_data_seasons(
         except httpx.HTTPStatusError as error:
             if is_current and error.response.status_code == httpx.codes.NOT_FOUND:
                 logger.warning(
-                    "Current season data is not available yet.", extra={"season": season_code}
+                    "Current season data is not available yet.", extra={"season": season}
                 )
                 continue
             raise
@@ -54,5 +50,5 @@ def download_football_data_seasons(
         write_bytes_to_file(path, season_data)
         logger.info(
             "Season data downloaded.",
-            extra={"season": season_code, "path": path},
+            extra={"season": season, "path": path},
         )

@@ -51,16 +51,16 @@ def download_api_football_seasons(
 
     for season in range(from_season, to_season + 1):
         download_if_missing(
-            target_dir / "teams" / f"{PREMIER_LEAGUE_ID}_{season}.json",
+            target_dir / "teams" / f"{season}.json",
             partial(fetch_teams, client, PREMIER_LEAGUE_ID, season),
         )
         download_if_missing(
-            target_dir / "injuries" / f"{PREMIER_LEAGUE_ID}_{season}.json",
+            target_dir / "injuries" / f"{season}.json",
             partial(fetch_injuries, client, PREMIER_LEAGUE_ID, season),
         )
         for competition_id in COMPETITION_IDS:
             download_if_missing(
-                target_dir / "fixtures" / f"{competition_id}_{season}.json",
+                target_dir / "fixtures" / f"{season}_{competition_id}.json",
                 partial(fetch_fixtures, client, competition_id, season),
             )
 
