@@ -2,9 +2,15 @@ import logging
 
 import httpx
 
+from data_collector.collecting.api_football import download_api_football_seasons
 from data_collector.collecting.football_data import download_football_data_seasons
 from data_collector.config.logging_config import setup_logging
 from data_collector.config.settings import Settings
+from data_collector.source.api_football import (
+    FIRST_FREE_PLAN_SEASON,
+    LAST_FREE_PLAN_SEASON,
+    create_api_football_client,
+)
 from data_collector.source.football_data import (
     FIRST_SEASON_WITH_STATS,
 )
@@ -18,6 +24,7 @@ HTTP_TIMEOUT_SECONDS = 30
 def main() -> None:
     settings = Settings()
     setup_logging(settings.log_level, settings.log_dir)
+    raw_dir = settings.data_dir / "raw"
 
     try:
         with httpx.Client(timeout=HTTP_TIMEOUT_SECONDS, follow_redirects=True) as client:
@@ -25,7 +32,15 @@ def main() -> None:
                 client,
                 FIRST_SEASON_WITH_STATS,
                 get_current_season_start_year(),
-                settings.data_dir / "raw" / "football-data",
+                raw_dir / "football-data",
+            )
+
+        with create_api_football_client(settings.api_football_key.get_secret_value()) as client:
+            download_api_football_seasons(
+                client,
+                FIRST_FREE_PLAN_SEASON,
+                LAST_FREE_PLAN_SEASON,
+                raw_dir / "api-football",
             )
     except Exception:
         logger.exception("Data collector job failed.")
