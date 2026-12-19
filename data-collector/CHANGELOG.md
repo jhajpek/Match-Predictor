@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.0](https://github.com/jhajpek/Match-Predictor/compare/data-collector-v0.2.0...data-collector-v0.3.0) (2026-12-19)
+
+
+### Features
+
+* **data-collector:** download historical API-Football data ([28d9204](https://github.com/jhajpek/Match-Predictor/commit/28d9204ac6c4fca53ba10ee057a474984d3e5497))
+
+
+### Bug Fixes
+
+* **data-collector:** use rate limit headers instead of throttling ([2287d08](https://github.com/jhajpek/Match-Predictor/commit/2287d082c354b0137ce17706597761c8e2f483a1))
+
 ## [0.2.0](https://github.com/jhajpek/Match-Predictor/compare/data-collector-v0.1.0...data-collector-v0.2.0) (2026-12-14)
 
 
