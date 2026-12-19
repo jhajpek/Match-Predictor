@@ -1,41 +1,12 @@
-from datetime import UTC, datetime, tzinfo
-
 import httpx
 import pytest
 import respx
 
-from data_collector.source import football_data
 from data_collector.source.football_data import (
     fetch_season_data,
     format_season_code,
     format_season_url,
-    get_current_season_start_year,
 )
-
-
-@pytest.mark.parametrize(
-    # Arrange
-    ("now", "expected_start_year"),
-    [
-        (datetime(2025, 1, 1, tzinfo=UTC), 2024),
-        (datetime(2025, 7, 31, 23, 30, tzinfo=UTC), 2024),
-        (datetime(2025, 8, 1, tzinfo=UTC), 2025),
-        (datetime(2025, 12, 31, tzinfo=UTC), 2025),
-    ],
-)
-def test_get_current_season_start_year(
-    monkeypatch: pytest.MonkeyPatch, now: datetime, expected_start_year: int
-) -> None:
-    # Arrange
-    class FixedDatetime(datetime):
-        @classmethod
-        def now(cls, tz: tzinfo | None = None) -> datetime:
-            return now.astimezone(tz)
-
-    monkeypatch.setattr(football_data, "datetime", FixedDatetime)
-
-    # Act & Assert
-    assert get_current_season_start_year() == expected_start_year
 
 
 @pytest.mark.parametrize(

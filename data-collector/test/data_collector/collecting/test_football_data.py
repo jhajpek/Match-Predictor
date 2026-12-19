@@ -8,7 +8,6 @@ from data_collector.collecting import football_data as collecting_football_data
 from data_collector.collecting.football_data import download_football_data_seasons
 from data_collector.source.football_data import (
     FIRST_AVAILABLE_SEASON,
-    format_season_code,
     format_season_url,
 )
 
@@ -17,7 +16,7 @@ CURRENT_SEASON = 2024
 
 def get_season_file(target_dir: Path, start_year: int) -> Path:
     """Return the path of the file the season data is saved to."""
-    return target_dir / f"{format_season_code(start_year)}.csv"
+    return target_dir / f"{start_year}.csv"
 
 
 @pytest.fixture(autouse=True)
