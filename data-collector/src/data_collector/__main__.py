@@ -1,7 +1,5 @@
 import logging
 
-import httpx
-
 from data_collector.collecting.api_football import download_api_football_seasons
 from data_collector.collecting.fixture_download import download_current_season_fixtures
 from data_collector.collecting.football_data import download_football_data_seasons
@@ -15,11 +13,10 @@ from data_collector.source.api_football import (
 from data_collector.source.football_data import (
     FIRST_SEASON_WITH_STATS,
 )
+from data_collector.util.http import create_http_client
 from data_collector.util.season import get_current_season_start_year
 
 logger = logging.getLogger(__name__)
-
-HTTP_TIMEOUT_SECONDS = 30
 
 
 def main() -> None:
@@ -28,7 +25,7 @@ def main() -> None:
     raw_dir = settings.data_dir / "raw"
 
     try:
-        with httpx.Client(timeout=HTTP_TIMEOUT_SECONDS, follow_redirects=True) as client:
+        with create_http_client(follow_redirects=True) as client:
             download_football_data_seasons(
                 client,
                 FIRST_SEASON_WITH_STATS,

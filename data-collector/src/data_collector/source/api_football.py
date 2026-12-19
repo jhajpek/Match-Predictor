@@ -3,8 +3,9 @@ from typing import Any
 
 import httpx
 
+from data_collector.util.http import create_http_client
+
 BASE_URL = "https://v3.football.api-sports.io"
-HTTP_TIMEOUT_SECONDS = 30
 RATE_LIMIT_WAIT_SECONDS = 60
 
 PREMIER_LEAGUE_ID = 39
@@ -39,10 +40,9 @@ def create_api_football_client(api_key: str) -> httpx.Client:
     Every request requires an API-Football api key in headers and the client waits when
     the per-minute request limit is used up.
     """
-    return httpx.Client(
+    return create_http_client(
         base_url=BASE_URL,
         headers={"x-apisports-key": api_key},
-        timeout=HTTP_TIMEOUT_SECONDS,
         event_hooks={"response": [wait_if_rate_limit_reached]},
     )
 
