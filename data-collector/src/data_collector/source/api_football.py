@@ -1,12 +1,11 @@
 import time
-from collections.abc import Callable
 from typing import Any
 
 import httpx
 
 BASE_URL = "https://v3.football.api-sports.io"
 HTTP_TIMEOUT_SECONDS = 30
-REQUESTS_PER_MINUTE = 10
+RATE_LIMIT_WAIT_SECONDS = 60
 
 PREMIER_LEAGUE_ID = 39
 FA_CUP_ID = 45
@@ -20,38 +19,31 @@ LAST_FREE_PLAN_SEASON = 2024
 
 
 class ApiFootballError(Exception):
-    """API-Football returned errors in the body of a successful HTTP response."""
+    """API-Football errors returned in the body of a successful HTTP response."""
 
 
-def create_throttle(
-    min_interval_seconds: float,
-    clock: Callable[[], float] = time.monotonic,
-    sleep: Callable[[float], None] = time.sleep,
-) -> Callable[[httpx.Request], None]:
-    """Return a request hook that waits until min_interval_seconds passed since the last request."""
-    last_request_time: float | None = None
+def wait_if_rate_limit_reached(response: httpx.Response) -> None:
+    """Wait for the per-minute request limit to reset if the given response used it up.
 
-    def throttle(request: httpx.Request) -> None:
-        nonlocal last_request_time
-        if last_request_time is not None:
-            remaining = min_interval_seconds - (clock() - last_request_time)
-            if remaining > 0:
-                sleep(remaining)
-        last_request_time = clock()
-
-    return throttle
+    API-Football sends the number of requests left in the current minute in the
+    x-ratelimit-remaining header, so the wait adapts to the limit of any plan.
+    """
+    x_ratelimit_remaining = response.headers.get("x-ratelimit-remaining")
+    if x_ratelimit_remaining is not None and int(x_ratelimit_remaining) <= 0:
+        time.sleep(RATE_LIMIT_WAIT_SECONDS)
 
 
 def create_api_football_client(api_key: str) -> httpx.Client:
     """Return a HTTP client for API-Football endpoints.
 
-    Every request is authenticated and respects the free plan rate limit.
+    Every request requires an API-Football api key in headers and the client waits when
+    the per-minute request limit is used up.
     """
     return httpx.Client(
         base_url=BASE_URL,
         headers={"x-apisports-key": api_key},
         timeout=HTTP_TIMEOUT_SECONDS,
-        event_hooks={"request": [create_throttle(60.0 / REQUESTS_PER_MINUTE)]},
+        event_hooks={"response": [wait_if_rate_limit_reached]},
     )
 
 
@@ -60,8 +52,8 @@ def fetch(client: httpx.Client, endpoint: str, params: dict[str, Any]) -> dict[s
 
     API-Football reports errors like plan restrictions with HTTP 200 and an "errors" field in the
     body, so they are checked separately from the HTTP status. Responses with more than one page
-    are rejected. If there are too many pages, daily limit of requests could be reached and
-    throttling would make data collection way longer.
+    are rejected. If there are too many pages, daily limit of requests and the per-minute request
+    limit could be reached quickly.
     """
     response = client.get(endpoint, params=params)
     response.raise_for_status()
