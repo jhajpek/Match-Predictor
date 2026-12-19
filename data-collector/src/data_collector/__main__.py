@@ -3,6 +3,7 @@ import logging
 import httpx
 
 from data_collector.collecting.api_football import download_api_football_seasons
+from data_collector.collecting.fixture_download import download_current_season_fixtures
 from data_collector.collecting.football_data import download_football_data_seasons
 from data_collector.config.logging_config import setup_logging
 from data_collector.config.settings import Settings
@@ -34,6 +35,7 @@ def main() -> None:
                 get_current_season_start_year(),
                 raw_dir / "football-data",
             )
+            download_current_season_fixtures(client, raw_dir / "fixture-download")
 
         with create_api_football_client(settings.api_football_key.get_secret_value()) as client:
             download_api_football_seasons(
