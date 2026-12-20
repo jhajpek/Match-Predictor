@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/jhajpek/Match-Predictor/compare/data-collector-v0.3.0...data-collector-v0.4.0) (2026-12-20)
+
+
+### Features
+
+* **data-collector:** download current season fixtures ([6c27777](https://github.com/jhajpek/Match-Predictor/commit/6c27777fc5ba826959d08560c3648f10c0650288))
+
 ## [0.3.0](https://github.com/jhajpek/Match-Predictor/compare/data-collector-v0.2.0...data-collector-v0.3.0) (2026-12-19)
 
 
