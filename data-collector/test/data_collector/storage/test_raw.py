@@ -2,7 +2,12 @@ from pathlib import Path
 
 import pytest
 
-from data_collector.storage.raw import read_json_from_file, write_bytes_to_file, write_json_to_file
+from data_collector.storage.raw import (
+    JsonType,
+    read_json_from_file,
+    write_bytes_to_file,
+    write_json_to_file,
+)
 
 ORIGINAL_WRITE_BYTES = Path.write_bytes
 
@@ -83,10 +88,19 @@ def test_write_bytes_to_file_keeps_existing_file_when_write_fails(
     assert path.read_bytes() == old_data
 
 
-def test_write_json_to_file_and_read_json_from_file_keep_data_unchanged(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    # Arrange
+    "data",
+    [
+        {"player": {"name": "Martin Ødegaard"}, "errors": []},
+        [{"player": {"name": "Martin Ødegaard"}}, {"player": {"name": "Bukayo Saka"}}],
+    ],
+)
+def test_write_json_to_file_and_read_json_from_file_keep_data_unchanged(
+    tmp_path: Path, data: JsonType
+) -> None:
     # Arrange
     path = tmp_path / "test.json"
-    data = {"player": {"name": "Martin Ødegaard"}, "errors": []}
 
     # Act
     write_json_to_file(path, data)
@@ -94,3 +108,19 @@ def test_write_json_to_file_and_read_json_from_file_keep_data_unchanged(tmp_path
     # Assert
     assert read_json_from_file(path) == data
     assert "Ødegaard" in path.read_text(encoding="utf-8")
+
+
+def test_write_json_to_file_keeps_existing_file_when_data_is_not_serializable(
+    tmp_path: Path,
+) -> None:
+    # Arrange
+    path = tmp_path / "test.json"
+    old_data = {"player": {"name": "Martin Ødegaard"}}
+    write_json_to_file(path, old_data)
+
+    # Act
+    with pytest.raises(TypeError):
+        write_json_to_file(path, {"path": tmp_path})
+
+    # Assert
+    assert read_json_from_file(path) == old_data
